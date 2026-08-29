@@ -162,6 +162,16 @@ async def handle_zsend_webhook(
     # 1. 获取原始 Body 用于签名验证
     body_bytes = await request.body()
 
+    # 仅记录校验所需字段是否到达；不要记录 Secret、完整签名或邮件内容。
+    print("Webhook verification input:", {
+        "has_secret": bool(ZSEND_WEBHOOK_SECRET),
+        "secret_length": len(ZSEND_WEBHOOK_SECRET or ""),
+        "has_timestamp": bool(x_zsend_timestamp),
+        "has_signature": bool(x_zsend_signature),
+        "signature_prefix": (x_zsend_signature or "")[:7],
+        "body_length": len(body_bytes),
+    })
+
     # 2. 签名验证
     if not verify_signature(x_zsend_timestamp, x_zsend_signature, body_bytes):
         raise HTTPException(status_code=401, detail="Invalid signature")
